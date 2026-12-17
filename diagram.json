@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-nano", "id": "nano1", "top": 160, "left": 110, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnA1", "top": 60, "left": 10, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnB1", "top": 60, "left": 110, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btnC1", "top": 60, "left": 210, "attrs": {} }
+  ],
+  "connections": [
+    [ "btnA1:1.l", "nano1:2", "green", [] ],
+    [ "btnA1:2.l", "nano1:GND", "black", [] ],
+    [ "btnB1:1.l", "nano1:3", "green", [] ],
+    [ "btnB1:2.l", "nano1:GND", "black", [] ],
+    [ "btnC1:1.l", "nano1:4", "green", [] ],
+    [ "btnC1:2.l", "nano1:GND", "black", [] ]
+  ],
+  "dependencies": {}
+}
