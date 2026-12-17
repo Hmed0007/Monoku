@@ -19,14 +19,33 @@
 #define INTERVAL_SAVE      300000UL 
 
 
+
+
+typedef enum{
+    SCREEN_MAIN,
+    SCREEN_MENU,
+    SCREEN_FEED,
+    SCREEN_PLAY,
+    SCREEN_STATS,
+    SCREEN_DISCIPLINE,
+    SCREEN_MEDICINE,
+    SCREEN_LIGHTS
+
+}GameScreen;
+
+#define MENU_ITEM_COUNT 6; // the choices available in the menu
+
 typedef struct{
     PetState pet;
+
+    GameScreen screen;
+    uint8_t menu_cursor;
 
     uint32_t last_pet_tick_ms;
     uint32_t last_anim_ms;
     uint32_t last_save_ms;
 
-    uint8_t anim_frame;
+    uint8_t anim_frame;//toggles be2ween 0 & 1 (animation only got 2 frames)
     bool needs_redraw;
 
 }GameContext;

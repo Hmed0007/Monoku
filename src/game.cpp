@@ -1,11 +1,92 @@
 #include "game.h"
 #include "input.h"
 
+
+static const GameScreen MENU_TARGETS[6] = { //the 6 is temporary placeholder for MENU_ITEM_COUNT since idk whjy it gives an error here
+    SCREEN_FEED, SCREEN_PLAY, SCREEN_STATS, //2 fix later
+    SCREEN_DISCIPLINE, SCREEN_MEDICINE, SCREEN_LIGHTS
+};
+
+//the transition
+static void change_screen(GameContext *g, GameScreen next){
+    g->screen = next;
+    g->needs_redraw = true;
+
+    Serial.print(F("screen ->"));//temporary debug
+    Serial.println(next);
+
+}
+
+//state handlers
+static void screen_main_update(GameContext *g, const ButtonState *btn){
+    if(btn->a_pressed){
+        g->menu_cursor = 0;
+        change_screen(g, SCREEN_MENU);
+    }
+}
+
+//a: move cursor/open menu 
+//b: confirnm
+//c: back
+static void screen_menu_update(GameContext *g, const ButtonState *btn){
+    if(btn->a_pressed){
+        g->menu_cursor = (g->menu_cursor + 1) % MENU_ITEM_COUNT;
+        g->needs_redraw = true;
+        Serial.print(F("cursor ="));//kifkif this is to debug
+        Serial.println(g->menu_cursor);
+    }
+    if (btn->b_pressed){
+        change_screen(g, MENU_TARGETS[g->menu_cursor]);
+    }
+    if (btn->c_pressed){
+        change_screen(g, SCREEN_MAIN);
+    }
+}
+
+//placeholder for now (shared by all sub-screens until we get 2 em)
+static void screen_placeholder_update(GameContext *g, const ButtonState *btn){
+    if(btn->c_pressed){
+        change_screen(g, SCREEN_MENU);
+    }
+}
+
+//timers (better if they have a dedicated function)
+static void update_timers(GameContext *g){
+
+    uint32_t now = millis();
+
+    //the pet stat decay occurs every 1 min
+    if((now - g->last_pet_tick_ms) >= INTERVAL_PET_TICKS ) {
+        //placeholder
+        g->last_pet_tick_ms = now;
+        g->needs_redraw = true;
+    }
+
+    if((now - g->last_anim_ms) >= INTERVAL_ANIM){
+        g->anim_frame = !g->anim_frame; //this is cause right now we have 2 frames per animation (if it isnt frame 0 its 1)
+        g->last_anim_ms = now;
+        g->needs_redraw = true;        
+    }
+
+    if(now - g->last_save_ms >= INTERVAL_SAVE){
+        //placeholder (writing the save logic here)
+        g->last_save_ms = now;
+    }
+
+
+}
+
+
+
+
+
 void game_init(GameContext *g){
 
     input_init();
     Serial.begin(9600);
-    //we zero-out all the timing macros
+    //we zero-out all the macros
+    g->screen = SCREEN_MAIN;
+    g->menu_cursor = 0;
     g->anim_frame = 0; 
     g->last_anim_ms = 0; 
     g->needs_redraw = 0; 
@@ -31,37 +112,26 @@ void game_init(GameContext *g){
 
 void game_update(GameContext *g){
 
-    uint32_t now = millis();
 
     input_update();
     ButtonState btn = input_get();
 
-    //the pet stat decay occurs every 1 min
-    if((now - g->last_pet_tick_ms) >= INTERVAL_PET_TICKS ) {
-        //placeholder
-        g->last_pet_tick_ms = now;
-        g->needs_redraw = true;
-    }
+    update_timers(g);
 
-    if((now - g->last_anim_ms) >= INTERVAL_ANIM){
-        g->anim_frame = !g->anim_frame; //this is cause right now we have 2 frames per animation (if it isnt frame 0 its 1)
-        g->last_anim_ms = now;
-        g->needs_redraw = true;        
-    }
-
-    if(now - g->last_save_ms >= INTERVAL_SAVE){
-        //placeholder
-        g->last_save_ms = now;
-    }
-
-    // Temporary test — print to serial when button A pressed
-    if (btn.a_pressed) {
-        // We'll route this into game logic in Chapter 5
-        // For now just a placeholder
-    }
-
+    switch (g->screen)
+    {
+    case SCREEN_MAIN: screen_main_update(g, &btn); break;
+    case SCREEN_MENU: screen_menu_update(g, &btn); break;
+    case SCREEN_FEED:
+    case SCREEN_PLAY:
+    case SCREEN_STATS:
+    case SCREEN_DISCIPLINE:
+    case SCREEN_MEDICINE:
+    case SCREEN_LIGHTS:screen_placeholder_update(g, &btn); break;
     
-    // Input, sound, display checks go here later
+    default:
+        break;
+    }
 
     input_clear();
 }
