@@ -33,7 +33,7 @@ typedef enum{
 
 }GameScreen;
 
-#define MENU_ITEM_COUNT 6; // the choices available in the menu
+#define MENU_ITEM_COUNT 6 // the choices available in the menu
 
 typedef struct{
     PetState pet;

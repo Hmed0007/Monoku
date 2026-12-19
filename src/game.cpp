@@ -1,8 +1,8 @@
 #include "game.h"
 #include "input.h"
+#include "display.h"
 
-
-static const GameScreen MENU_TARGETS[6] = { //the 6 is temporary placeholder for MENU_ITEM_COUNT since idk whjy it gives an error here
+static const GameScreen MENU_TARGETS[MENU_ITEM_COUNT] = { //the 6 is temporary placeholder for MENU_ITEM_COUNT since idk whjy it gives an error here
     SCREEN_FEED, SCREEN_PLAY, SCREEN_STATS, //2 fix later
     SCREEN_DISCIPLINE, SCREEN_MEDICINE, SCREEN_LIGHTS
 };
@@ -83,6 +83,7 @@ static void update_timers(GameContext *g){
 void game_init(GameContext *g){
 
     input_init();
+    display_init();
     Serial.begin(9600);
     //we zero-out all the macros
     g->screen = SCREEN_MAIN;
@@ -132,6 +133,9 @@ void game_update(GameContext *g){
     default:
         break;
     }
-
+    if (g->needs_redraw) {
+        display_draw(g);
+        g->needs_redraw = false;
+    }
     input_clear();
 }

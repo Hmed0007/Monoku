@@ -5,7 +5,8 @@
     { "type": "wokwi-arduino-nano", "id": "nano1", "top": 160, "left": 110, "attrs": {} },
     { "type": "wokwi-pushbutton", "id": "btnA1", "top": 60, "left": 10, "attrs": {} },
     { "type": "wokwi-pushbutton", "id": "btnB1", "top": 60, "left": 110, "attrs": {} },
-    { "type": "wokwi-pushbutton", "id": "btnC1", "top": 60, "left": 210, "attrs": {} }
+    { "type": "wokwi-pushbutton", "id": "btnC1", "top": 60, "left": 210, "attrs": {} },
+    { "type": "board-ssd1306", "id": "oled", "top": 100, "left": 350 }
   ],
   "connections": [
     [ "btnA1:1.l", "nano1:2", "green", [] ],
@@ -13,7 +14,11 @@
     [ "btnB1:1.l", "nano1:3", "green", [] ],
     [ "btnB1:2.l", "nano1:GND", "black", [] ],
     [ "btnC1:1.l", "nano1:4", "green", [] ],
-    [ "btnC1:2.l", "nano1:GND", "black", [] ]
+    [ "btnC1:2.l", "nano1:GND", "black", [] ],
+    [ "oled:GND", "nano:GND", "black",  [] ],
+    [ "oled:VCC", "nano:5V",  "red",    [] ],
+    [ "oled:SDA", "nano:A4",  "blue",   [] ],
+    [ "oled:SCL", "nano:A5",  "yellow", [] ]
   ],
   "dependencies": {}
 }
